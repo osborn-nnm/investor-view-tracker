@@ -1,0 +1,38 @@
+name: Extract investment views (Gemini pilot)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video ID with a completed transcript"
+        required: true
+        default: "7FXOUkCMzDQ"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: investment-view-extraction
+  cancel-in-progress: false
+
+jobs:
+  extract-views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check Python syntax
+        run: python -m py_compile scripts/extract-investment-views-gemini.py
+
+      - name: Extract market views from one transcript
+        run: python scripts/extract-investment-views-gemini.py "${{ inputs.video_id }}"
