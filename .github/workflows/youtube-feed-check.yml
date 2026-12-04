@@ -1,0 +1,26 @@
+name: Check YouTube channel uploads
+
+on:
+  schedule:
+    # Every two hours, away from the top of the hour (UTC).
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-feed-check
+  cancel-in-progress: false
+
+jobs:
+  check-feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check channel feeds and save new videos
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: node scripts/check-youtube-feeds.mjs
