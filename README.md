@@ -16,10 +16,10 @@
 
 ## 尚未完成
 
-- YouTube 頻道新影片自動偵測
+- YouTube 頻道新影片自動偵測（RSS + GitHub Actions 程式已建立；尚待設定 Supabase Secret Key 才會實際寫入）
 - 字幕／語音轉錄
 - AI 觀點抽取與人工確認流程
-- YouTube 自動偵測、轉錄及 AI 寫入後端
+- 字幕／語音轉錄與 AI 寫入後端
 - 行情資料、到期評估與績效統計
 - 登入與使用者存取控制
 
