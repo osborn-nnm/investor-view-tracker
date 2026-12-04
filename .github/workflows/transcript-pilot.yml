@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      SUPABASE_SECRET_KEY: \${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,4 +34,4 @@ jobs:
         run: python -m pip install --disable-pip-version-check "yt-dlp[default]==2026.11.23"
 
       - name: Fetch one subtitle track and save transcript
-        run: python scripts/fetch-youtube-transcript.py "\${{ inputs.video_id }}"
+        run: python scripts/fetch-youtube-transcript.py "${{ inputs.video_id }}"
