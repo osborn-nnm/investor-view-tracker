@@ -187,23 +187,23 @@ def main():
         print(f"Transcript already completed for {video_id}; leaving transcript unchanged.")
         return
 
-    # Keep the parent video row and transcript row in sync while work is active.
-    update_video_status(video_uuid, "transcribing")
-    supabase_request(
-        "transcripts?on_conflict=video_id",
-        method="POST",
-        payload={
-            "video_id": video_uuid,
-            "status": "processing",
-            "transcript_text": None,
-            "language": None,
-            "transcription_source": None,
-            "error_message": None,
-        },
-        prefer="resolution=merge-duplicates,return=minimal",
-    )
-
     try:
+        # Keep the parent video row and transcript row in sync while work is active.
+        supabase_request(
+            "transcripts?on_conflict=video_id",
+            method="POST",
+            payload={
+                "video_id": video_uuid,
+                "status": "processing",
+                "transcript_text": None,
+                "language": None,
+                "transcription_source": None,
+                "error_message": None,
+            },
+            prefer="resolution=merge-duplicates,return=minimal",
+        )
+        update_video_status(video_uuid, "transcribing")
+
         print(f"Sending public YouTube URL to Gemini model {GEMINI_MODEL}: {video_id}")
         response = call_gemini(video["video_url"])
         output_text = extract_output_text(response)
