@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="追蹤投資觀點、保存原始證據並檢視事後結果。">
+  <title>投資觀點追蹤</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">IV</span><span>INVESTOR VIEW TRACKER<small>投資觀點追蹤</small></span></a>
+      <div class="top-meta"><span class="live-dot"></span> 個人研究工作台 <span class="date-label" id="todayLabel"></span></div>
+    </header>
+    <main>
+      <section class="hero">
+        <div><p class="eyebrow">MARKET OPINION INTELLIGENCE</p><h1>觀點留下紀錄，<em>時間驗證判斷。</em></h1><p class="hero-copy">持續保存市場觀點、原始證據與預測期限，避免只記得準確的那一次。</p></div>
+        <div class="hero-note"><span class="note-icon">!</span><span><b>展示版本</b><br>目前使用虛構示範資料。YouTube 偵測、逐字稿分析、行情追蹤與績效評分尚未串接。</span></div>
+      </section>
+      <section class="stats" aria-label="觀點統計">
+        <article class="stat-card"><span>已記錄觀點</span><strong id="statTotal">—</strong><small>示範資料</small></article>
+        <article class="stat-card bullish"><span>看多觀點</span><strong id="statBull">—</strong><small>發表時的方向</small></article>
+        <article class="stat-card bearish"><span>看空觀點</span><strong id="statBear">—</strong><small>發表時的方向</small></article>
+        <article class="stat-card pending"><span>待追蹤結果</span><strong id="statPending">—</strong><small>尚未到評估期限</small></article>
+      </section>
+      <section class="workspace">
+        <div class="section-heading"><div><p class="eyebrow">OPINION TIMELINE</p><h2>市場觀點時間軸</h2></div><div class="legend"><span><i class="bull-dot"></i>看多</span><span><i class="bear-dot"></i>看空</span><span><i class="neutral-dot"></i>中性</span></div></div>
+        <div class="toolbar">
+          <div class="month-control"><button id="prevMonth" aria-label="上一個月">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="下一個月">›</button><button class="today-btn" id="currentMonth">本月</button></div>
+          <div class="filters"><label>投資者<select id="investorFilter"><option value="all">全部投資者</option></select></label><label>市場<select id="marketFilter"><option value="all">全部市場</option></select></label></div>
+        </div>
+        <div class="calendar-wrap"><div class="weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="calendar" id="calendar"></div></div>
+        <div class="selected-day"><div><p class="eyebrow">SELECTED DATE</p><h3 id="selectedDateTitle">選擇日期</h3></div><span id="selectedCount">0 筆觀點</span></div>
+        <div class="opinion-list" id="dayOpinions"></div>
+      </section>
+      <section class="bottom-grid">
+        <article class="panel"><p class="eyebrow">RECENT RECORDS</p><h2>近期觀點</h2><div id="recentList" class="recent-list"></div></article>
+        <article class="panel principles"><p class="eyebrow">EVALUATION RULES</p><h2>評估原則</h2><ul><li>每筆觀點保留原始影片、逐字稿引用與時間戳。</li><li>預測期限以發表當下紀錄為準，不事後延長。</li><li>條件式預測需記錄觸發條件，不能直接當成無條件預測。</li><li>方向、時間掌握與操作建議分開評估。</li><li>所有績效都要顯示樣本數與資料完整度。</li></ul></article>
+      </section>
+      <footer>投資觀點追蹤 <span>僅供研究整理，不構成投資建議。</span></footer>
+    </main>
+  </div>
+  <dialog id="detailDialog"><div class="dialog-head"><div><p class="eyebrow">OPINION DETAIL</p><h2 id="dialogTitle">觀點詳情</h2></div><button id="closeDialog" aria-label="關閉">×</button></div><div id="dialogBody"></div></dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
