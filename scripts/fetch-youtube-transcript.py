@@ -124,7 +124,14 @@ def main():
     api_request(
         "transcripts?on_conflict=video_id",
         method="POST",
-        payload={"video_id": video_uuid, "status": "processing", "error_message": None},
+        payload={
+            "video_id": video_uuid,
+            "status": "processing",
+            "transcript_text": None,
+            "language": None,
+            "transcription_source": None,
+            "error_message": None,
+        },
         prefer="resolution=merge-duplicates,return=minimal",
     )
 
