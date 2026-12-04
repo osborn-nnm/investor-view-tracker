@@ -17,10 +17,15 @@ jobs:
   check-feeds:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
       - name: Checkout
+        if: env.SUPABASE_SECRET_KEY != ''
         uses: actions/checkout@v4
+      - name: Explain missing secret
+        if: env.SUPABASE_SECRET_KEY == ''
+        run: echo "::notice::Add the SUPABASE_SECRET_KEY repository secret to activate automatic ingestion."
       - name: Check channel feeds and save new videos
-        env:
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        if: env.SUPABASE_SECRET_KEY != ''
         run: node scripts/check-youtube-feeds.mjs
