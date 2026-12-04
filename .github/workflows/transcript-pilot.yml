@@ -1,10 +1,10 @@
-name: YouTube transcript pilot
+name: YouTube transcript pilot (Gemini)
 
 on:
   workflow_dispatch:
     inputs:
       video_id:
-        description: "YouTube video ID (11 characters)"
+        description: "Public YouTube video ID (11 characters)"
         required: true
         default: "7FXOUkCMzDQ"
 
@@ -18,9 +18,10 @@ concurrency:
 jobs:
   fetch-transcript:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,11 +31,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pinned yt-dlp
-        run: python -m pip install --disable-pip-version-check "yt-dlp[default]==2026.11.23"
-
       - name: Check Python syntax
-        run: python -m py_compile scripts/fetch-youtube-transcript.py
+        run: python -m py_compile scripts/fetch-youtube-transcript-gemini.py
 
-      - name: Fetch one subtitle track and save transcript
-        run: python scripts/fetch-youtube-transcript.py "${{ inputs.video_id }}"
+      - name: Transcribe one public YouTube video with Gemini
+        run: python scripts/fetch-youtube-transcript-gemini.py "${{ inputs.video_id }}"
