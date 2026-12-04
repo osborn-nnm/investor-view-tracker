@@ -59,6 +59,15 @@ function parseFeed(xml, investor) {
   }).filter(Boolean);
 }
 
+function matchesTitleRule(investor, video) {
+  const requiredPhraseByInvestor = {
+    "林睿閎｜請支援輸贏": "請支援輸贏",
+    "游庭皓｜財經皓角": "早晨財經速解讀",
+  };
+  const requiredPhrase = requiredPhraseByInvestor[investor.display_name];
+  return !requiredPhrase || video.title.includes(requiredPhrase);
+}
+
 async function main() {
   const investors = await supabase(
     "investors?select=id,display_name,channel_id&is_active=eq.true&order=display_name"
@@ -67,7 +76,7 @@ async function main() {
   if (!investors?.length) throw new Error("No active investors found in Supabase.");
 
   let totalSeen = 0;
-  let totalInsertedAttempted = 0;
+  let totalMatched = 0;
 
   for (const investor of investors) {
     if (!investor.channel_id) {
@@ -90,19 +99,25 @@ async function main() {
       throw new Error(`No valid video entries parsed for ${investor.display_name}; feed may have changed.`);
     }
 
+    const matchedVideos = videos.filter((video) => matchesTitleRule(investor, video));
     totalSeen += videos.length;
-    totalInsertedAttempted += videos.length;
+    totalMatched += matchedVideos.length;
 
-    await supabase("videos?on_conflict=youtube_video_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
-      body: JSON.stringify(videos),
-    });
+    if (matchedVideos.length) {
+      await supabase("videos?on_conflict=youtube_video_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify(matchedVideos),
+      });
+    }
 
-    console.log(`[${investor.display_name}] checked ${videos.length} recent uploads.`);
+    const ruleDescription = matchedVideos.length === videos.length
+      ? "no title filter"
+      : `title filter matched ${matchedVideos.length}/${videos.length}`;
+    console.log(`[${investor.display_name}] checked ${videos.length} recent uploads; ${ruleDescription}.`);
   }
 
-  console.log(`Completed. Feeds checked: ${investors.length}; entries seen: ${totalSeen}; insert attempts (duplicates ignored): ${totalInsertedAttempted}.`);
+  console.log(`Completed. Feeds checked: ${investors.length}; entries seen: ${totalSeen}; entries matching title rules: ${totalMatched}.`);
 }
 
 main().catch((error) => {
