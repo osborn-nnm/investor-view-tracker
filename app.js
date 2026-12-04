@@ -1,32 +1,213 @@
-const investors=["游庭皓｜財經皓角","林睿閎｜請支援輸贏","謝孟恭｜股癌 Gooaye"];
-const opinions=[
-{id:"demo-01",date:"2026-12-02",investor:investors[0],market:"台股大盤",direction:"bull",title:"台股中期趨勢偏多",summary:"示範：認為企業獲利與資金動能仍有支撐。",horizon:"未來 1–3 個月",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"},
-{id:"demo-02",date:"2026-12-02",investor:investors[1],market:"美股",direction:"neutral",title:"美股短線維持中性",summary:"示範：等待利率與企業財報提供更明確方向。",horizon:"未來 2–4 週",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"},
-{id:"demo-03",date:"2026-12-01",investor:investors[2],market:"科技股",direction:"bear",title:"科技股短線留意估值修正",summary:"示範：提醒市場對高估值成長股的預期可能過滿。",horizon:"未來 1 個月",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"},
-{id:"demo-04",date:"2026-11-25",investor:investors[0],market:"台股大盤",direction:"bull",title:"回檔後仍看好中期結構",summary:"示範：把回檔視為趨勢中的整理。",horizon:"未來 1–2 個月",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"},
-{id:"demo-05",date:"2026-11-20",investor:investors[1],market:"台股大盤",direction:"bear",title:"短期波動風險升高",summary:"示範：提醒追價風險與短線震盪。",horizon:"未來 2 週",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"},
-{id:"demo-06",date:"2026-11-18",investor:investors[2],market:"美股",direction:"bull",title:"美股長期趨勢仍具韌性",summary:"示範：長期方向與短期波動分開看待。",horizon:"未來 6–12 個月",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"},
-{id:"demo-07",date:"2026-12-02",investor:investors[0],market:"台積電",direction:"bull",title:"半導體需求展望正向",summary:"示範：認為先進製程需求仍有支撐。",horizon:"未來 3–6 個月",confidence:"未明確表達",quote:"此處為虛構示範引用，正式版會保存逐字稿原文與時間戳。",time:"00:00",status:"待評估",url:"https://www.youtube.com/"}
-];
-const $=id=>document.getElementById(id);
-let viewDate=new Date(2026,11,1),selectedDate="2026-12-02";
-const pad=n=>String(n).padStart(2,"0");
-const dateKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const fmtDate=s=>{const [y,m,d]=s.split("-").map(Number);return y+" 年 "+m+" 月 "+d+" 日"};
-const visible=()=>opinions.filter(o=>($("investorFilter").value==="all"||o.investor===$("investorFilter").value)&&($("marketFilter").value==="all"||o.market===$("marketFilter").value));
-function directionText(d){return d==="bull"?"看多":d==="bear"?"看空":"中性"}
-function renderStats(){const a=visible();$("statTotal").textContent=a.length;$("statBull").textContent=a.filter(o=>o.direction==="bull").length;$("statBear").textContent=a.filter(o=>o.direction==="bear").length;$("statPending").textContent=a.filter(o=>o.status==="待評估").length}
-function renderCalendar(){const y=viewDate.getFullYear(),m=viewDate.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),today=dateKey(new Date());$("monthTitle").textContent=y+" / "+pad(m+1);const html=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=dateKey(d),items=visible().filter(o=>o.date===key);html.push('<button class="day '+(d.getMonth()!==m?"muted ":"")+(key===selectedDate?"selected ":"")+(key===today?"today":"")+'" data-date="'+key+'"><span class="day-number">'+d.getDate()+'</span><span class="day-events">'+items.slice(0,2).map(o=>'<span class="event-pill '+(o.direction==="bear"?"bear":o.direction==="neutral"?"neutral":"")+'">'+directionText(o.direction)+" · "+o.investor.split("｜")[0]+'</span>').join("")+(items.length>2?'<span class="more-events">+'+(items.length-2)+' 筆</span>':"")+'</span></button>')} $("calendar").innerHTML=html.join("");document.querySelectorAll(".day").forEach(b=>b.addEventListener("click",()=>{selectedDate=b.dataset.date;viewDate=new Date(Number(selectedDate.slice(0,4)),Number(selectedDate.slice(5,7))-1,1);render()}))}
-function card(o){return '<div class="opinion-card" data-id="'+o.id+'"><span class="direction '+(o.direction==="bear"?"bear":o.direction==="neutral"?"neutral":"")+'">'+directionText(o.direction)+'</span><div class="opinion-main"><strong>'+o.investor+" · "+o.title+'</strong><p>'+o.market+"｜"+o.summary+'</p></div><div class="opinion-meta">'+o.horizon+'</div></div>'}
-function openDetail(o){$("dialogTitle").textContent=o.title;$("dialogBody").innerHTML='<div class="detail-grid"><div class="detail-item"><small>投資者</small><b>'+o.investor+'</b></div><div class="detail-item"><small>發表日期</small><b>'+fmtDate(o.date)+'</b></div><div class="detail-item"><small>市場／標的</small><b>'+o.market+'</b></div><div class="detail-item"><small>發表時方向</small><b>'+directionText(o.direction)+'</b></div><div class="detail-item"><small>預測期限</small><b>'+o.horizon+'</b></div><div class="detail-item"><small>信心表達</small><b>'+o.confidence+'</b></div><div class="detail-item"><small>追蹤狀態</small><b>'+o.status+'</b></div><div class="detail-item"><small>影片時間戳</small><b>'+o.time+'</b></div></div><blockquote class="quote">「'+o.quote+'」</blockquote><p class="eyebrow">SOURCE VIDEO</p><a class="source-link" href="'+o.url+'" target="_blank" rel="noopener">開啟原始 YouTube 影片 ↗</a><p class="detail-foot">此筆為虛構示範資料，並非該投資者真實發言。正式版會加入逐字稿證據、AI 判讀依據及事後評估。</p>';$("detailDialog").showModal()}
-function renderDay(){const list=visible().filter(o=>o.date===selectedDate);$("selectedDateTitle").textContent=fmtDate(selectedDate);$("selectedCount").textContent=list.length+" 筆觀點";$("dayOpinions").innerHTML=list.length?list.map(card).join(""):'<div class="empty">這一天沒有符合篩選條件的觀點紀錄。</div>';document.querySelectorAll(".opinion-card").forEach(el=>el.addEventListener("click",()=>openDetail(opinions.find(o=>o.id===el.dataset.id))))}
-function renderRecent(){const a=visible().slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,5);$("recentList").innerHTML=a.map(o=>'<div class="recent-row" data-id="'+o.id+'"><div><strong>'+directionText(o.direction)+"｜"+o.title+'</strong><small>'+o.investor+" · "+o.market+'</small></div><time>'+o.date.slice(5)+'</time></div>').join("");document.querySelectorAll(".recent-row").forEach(el=>el.addEventListener("click",()=>openDetail(opinions.find(o=>o.id===el.dataset.id))))}
-function render(){renderStats();renderCalendar();renderDay();renderRecent()}
-investors.forEach(v=>{const op=document.createElement("option");op.value=v;op.textContent=v;$("investorFilter").append(op)});
-[...new Set(opinions.map(o=>o.market))].sort().forEach(v=>{const op=document.createElement("option");op.value=v;op.textContent=v;$("marketFilter").append(op)});
-$("prevMonth").onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
-$("nextMonth").onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
-$("currentMonth").onclick=()=>{viewDate=new Date();selectedDate=dateKey(new Date());render()};
-$("investorFilter").onchange=render;$("marketFilter").onchange=render;$("closeDialog").onclick=()=>$("detailDialog").close();
-$("todayLabel").textContent=new Intl.DateTimeFormat("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+// Supabase project public configuration. Publishable keys are designed for browser use;
+// access is restricted by database grants and Row Level Security policies.
+const SUPABASE_URL = "https://xakztrgycmlisstxvgmf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_II3IhxJHAt8fBliljLT3dQ_KjUO_IW1";
+
+const $ = id => document.getElementById(id);
+let investors = [];
+let opinions = [];
+let viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedDate = dateKey(new Date());
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fmtDate(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return y + " 年 " + m + " 月 " + d + " 日";
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+function directionText(d) { return d === "bull" ? "看多" : d === "bear" ? "看空" : "中性"; }
+function directionClass(d) { return d === "bear" ? "bear" : d === "neutral" ? "neutral" : ""; }
+function visible() {
+  return opinions.filter(o =>
+    ($("investorFilter").value === "all" || o.investorId === $("investorFilter").value) &&
+    ($("marketFilter").value === "all" || o.market === $("marketFilter").value)
+  );
+}
+
+async function supabaseGet(path) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY
+    }
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("資料庫回應 " + response.status + "：" + detail.slice(0, 240));
+  }
+  return response.json();
+}
+
+function setConnection(title, message, failed = false) {
+  $("connectionTitle").textContent = title;
+  $("connectionMessage").textContent = message;
+  $("connectionTitle").style.color = failed ? "#ff9a9e" : "#f2d58e";
+}
+
+function renderStats() {
+  const a = visible();
+  $("statTotal").textContent = a.length;
+  $("statBull").textContent = a.filter(o => o.direction === "bull").length;
+  $("statBear").textContent = a.filter(o => o.direction === "bear").length;
+  $("statPending").textContent = a.filter(o => o.status !== "已評估").length;
+}
+function renderCalendar() {
+  const y = viewDate.getFullYear(), m = viewDate.getMonth();
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - first.getDay());
+  const today = dateKey(new Date());
+  $("monthTitle").textContent = y + " / " + pad(m + 1);
+  const html = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const key = dateKey(d);
+    const items = visible().filter(o => o.date === key);
+    html.push('<button class="day ' + (d.getMonth() !== m ? "muted " : "") +
+      (key === selectedDate ? "selected " : "") + (key === today ? "today" : "") +
+      '" data-date="' + key + '"><span class="day-number">' + d.getDate() +
+      '</span><span class="day-events">' +
+      items.slice(0, 2).map(o => '<span class="event-pill ' + directionClass(o.direction) + '">' +
+        directionText(o.direction) + " · " + escapeHtml(o.investor.split("｜")[0]) +
+        '</span>').join("") +
+      (items.length > 2 ? '<span class="more-events">+' + (items.length - 2) + " 筆</span>" : "") +
+      '</span></button>');
+  }
+  $("calendar").innerHTML = html.join("");
+  document.querySelectorAll(".day").forEach(b => b.addEventListener("click", () => {
+    selectedDate = b.dataset.date;
+    viewDate = new Date(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)) - 1, 1);
+    render();
+  }));
+}
+function card(o) {
+  return '<div class="opinion-card" data-id="' + o.id + '">' +
+    '<span class="direction ' + directionClass(o.direction) + '">' + directionText(o.direction) +
+    '</span><div class="opinion-main"><strong>' + escapeHtml(o.investor) + " · " +
+    escapeHtml(o.title) + '</strong><p>' + escapeHtml(o.market) + "｜" +
+    escapeHtml(o.summary) + '</p></div><div class="opinion-meta">' +
+    escapeHtml(o.horizon || "未設定期限") + '</div></div>';
+}
+function openDetail(o) {
+  $("dialogTitle").textContent = o.title;
+  const timestamp = o.timeSeconds == null ? "未提供" :
+    Math.floor(o.timeSeconds / 60) + ":" + pad(o.timeSeconds % 60);
+  $("dialogBody").innerHTML =
+    '<div class="detail-grid">' +
+    '<div class="detail-item"><small>投資者</small><b>' + escapeHtml(o.investor) + '</b></div>' +
+    '<div class="detail-item"><small>發表日期</small><b>' + fmtDate(o.date) + '</b></div>' +
+    '<div class="detail-item"><small>市場／標的</small><b>' + escapeHtml(o.market) + '</b></div>' +
+    '<div class="detail-item"><small>發表時方向</small><b>' + directionText(o.direction) + '</b></div>' +
+    '<div class="detail-item"><small>預測期限</small><b>' + escapeHtml(o.horizon || "未明確") + '</b></div>' +
+    '<div class="detail-item"><small>信心表達</small><b>' + escapeHtml(o.confidence || "未明確表達") + '</b></div>' +
+    '<div class="detail-item"><small>追蹤狀態</small><b>' + escapeHtml(o.status) + '</b></div>' +
+    '<div class="detail-item"><small>影片時間戳</small><b>' + timestamp + '</b></div></div>' +
+    '<blockquote class="quote">「' + escapeHtml(o.quote || "尚無逐字稿引用") + '」</blockquote>' +
+    '<p class="eyebrow">SOURCE VIDEO</p><a class="source-link" href="' +
+    escapeHtml(o.url) + '" target="_blank" rel="noopener">開啟原始 YouTube 影片 ↗</a>' +
+    '<p class="detail-foot">資料來自已確認的資料庫紀錄。方向代表發表當時的觀點，不是交易訊號。</p>';
+  $("detailDialog").showModal();
+}
+function renderDay() {
+  const list = visible().filter(o => o.date === selectedDate);
+  $("selectedDateTitle").textContent = fmtDate(selectedDate);
+  $("selectedCount").textContent = list.length + " 筆觀點";
+  $("dayOpinions").innerHTML = list.length ? list.map(card).join("") :
+    '<div class="empty">這一天沒有已確認且符合篩選條件的觀點紀錄。</div>';
+  document.querySelectorAll(".opinion-card").forEach(el => el.addEventListener("click", () =>
+    openDetail(opinions.find(o => o.id === el.dataset.id))));
+}
+function renderRecent() {
+  const a = visible().slice().sort((x, y) => y.date.localeCompare(x.date)).slice(0, 5);
+  $("recentList").innerHTML = a.length ? a.map(o =>
+    '<div class="recent-row" data-id="' + o.id + '"><div><strong>' +
+    directionText(o.direction) + "｜" + escapeHtml(o.title) + '</strong><small>' +
+    escapeHtml(o.investor) + " · " + escapeHtml(o.market) +
+    '</small></div><time>' + o.date.slice(5) + '</time></div>').join("") :
+    '<div class="empty">目前尚無已確認的觀點紀錄。</div>';
+  document.querySelectorAll(".recent-row").forEach(el => el.addEventListener("click", () =>
+    openDetail(opinions.find(o => o.id === el.dataset.id))));
+}
+function render() { renderStats(); renderCalendar(); renderDay(); renderRecent(); }
+
+function populateFilters() {
+  $("investorFilter").innerHTML = '<option value="all">全部投資者</option>';
+  investors.forEach(v => {
+    const op = document.createElement("option");
+    op.value = v.id;
+    op.textContent = v.display_name;
+    $("investorFilter").append(op);
+  });
+  $("marketFilter").innerHTML = '<option value="all">全部市場</option>';
+  [...new Set(opinions.map(o => o.market))].sort().forEach(v => {
+    const op = document.createElement("option");
+    op.value = v;
+    op.textContent = v;
+    $("marketFilter").append(op);
+  });
+}
+
+async function loadRealData() {
+  setConnection("正在連接資料庫", "讀取投資者及已確認的觀點紀錄。");
+  try {
+    const [investorRows, viewRows] = await Promise.all([
+      supabaseGet("investors?select=id,display_name,slug,channel_url&is_active=eq.true&order=display_name"),
+      supabaseGet("investment_views?select=id,market_name,market_code,direction,view_summary,evidence_quote,evidence_start_seconds,forecast_horizon_text,confidence,extraction_status,created_at,videos!inner(title,published_at,video_url,investors!inner(id,display_name))&extraction_status=eq.approved&order=created_at.desc")
+    ]);
+    investors = investorRows;
+    opinions = viewRows.map(row => {
+      const video = row.videos || {};
+      const investor = video.investors || {};
+      const direction = row.direction === "bullish" ? "bull" : row.direction === "bearish" ? "bear" : "neutral";
+      return {
+        id: row.id,
+        investorId: investor.id,
+        investor: investor.display_name || "未知投資者",
+        date: (video.published_at || row.created_at).slice(0, 10),
+        market: row.market_name || row.market_code || "未分類市場",
+        direction,
+        title: row.view_summary || "未命名觀點",
+        summary: row.view_summary || "",
+        horizon: row.forecast_horizon_text || "未明確設定",
+        confidence: row.confidence == null ? "未明確表達" : row.confidence + "%",
+        quote: row.evidence_quote,
+        timeSeconds: row.evidence_start_seconds,
+        status: row.extraction_status === "approved" ? "已確認，待評估" : "待確認",
+        url: video.video_url || "https://www.youtube.com/"
+      };
+    });
+    populateFilters();
+    if (opinions.length) {
+      selectedDate = opinions[0].date;
+      viewDate = new Date(Number(selectedDate.slice(0, 4)), Number(selectedDate.slice(5, 7)) - 1, 1);
+    }
+    render();
+    if (opinions.length) {
+      setConnection("資料庫已連線", "已載入 " + investors.length + " 位投資者、" + opinions.length + " 筆已確認觀點。");
+    } else {
+      setConnection("資料庫已連線", "已載入 " + investors.length + " 位投資者；目前還沒有已確認的觀點資料。");
+    }
+  } catch (error) {
+    console.error(error);
+    setConnection("資料庫連線失敗", "目前無法讀取資料。請確認 Supabase Data API 是否已啟用 public schema；錯誤：" + error.message, true);
+    investors = [];
+    opinions = [];
+    populateFilters();
+    render();
+  }
+}
+
+$("prevMonth").onclick = () => { viewDate.setMonth(viewDate.getMonth() - 1); renderCalendar(); };
+$("nextMonth").onclick = () => { viewDate.setMonth(viewDate.getMonth() + 1); renderCalendar(); };
+$("currentMonth").onclick = () => { viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); selectedDate = dateKey(new Date()); render(); };
+$("investorFilter").onchange = render;
+$("marketFilter").onchange = render;
+$("closeDialog").onclick = () => $("detailDialog").close();
+$("todayLabel").textContent = new Intl.DateTimeFormat("zh-TW", {year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 render();
+loadRealData();
