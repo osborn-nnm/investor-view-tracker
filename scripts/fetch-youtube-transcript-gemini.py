@@ -79,6 +79,20 @@ def supabase_request(table_path, method="GET", payload=None, prefer=None):
     )
 
 
+def update_video_status(video_uuid, status, error_message=None):
+    payload = {
+        "ingestion_status": status,
+        "processing_error": error_message,
+    }
+    supabase_request(
+        f"videos?id=eq.{video_uuid}",
+        method="PATCH",
+        payload=payload,
+        prefer="return=minimal",
+    )
+    print(f"Video ingestion status updated: {status}.")
+
+
 def extract_output_text(response):
     candidates = response.get("candidates") or []
     if not candidates:
@@ -148,7 +162,7 @@ def main():
 
     videos = supabase_request(
         "videos?" + urlencode({
-            "select": "id,title,video_url,youtube_video_id",
+            "select": "id,title,video_url,youtube_video_id,ingestion_status",
             "youtube_video_id": f"eq.{video_id}",
             "limit": "1",
         })
@@ -166,24 +180,30 @@ def main():
         })
     )
     if existing and existing[0]["status"] == "completed":
-        print(f"Transcript already completed for {video_id}; leaving it unchanged.")
+        # Repair a stale video status if a prior run saved the transcript but
+        # stopped before synchronizing the videos row.
+        if video["ingestion_status"] != "transcribed":
+            update_video_status(video_uuid, "transcribed")
+        print(f"Transcript already completed for {video_id}; leaving transcript unchanged.")
         return
 
-    supabase_request(
-        "transcripts?on_conflict=video_id",
-        method="POST",
-        payload={
-            "video_id": video_uuid,
-            "status": "processing",
-            "transcript_text": None,
-            "language": None,
-            "transcription_source": None,
-            "error_message": None,
-        },
-        prefer="resolution=merge-duplicates,return=minimal",
-    )
-
     try:
+        # Keep the parent video row and transcript row in sync while work is active.
+        supabase_request(
+            "transcripts?on_conflict=video_id",
+            method="POST",
+            payload={
+                "video_id": video_uuid,
+                "status": "processing",
+                "transcript_text": None,
+                "language": None,
+                "transcription_source": None,
+                "error_message": None,
+            },
+            prefer="resolution=merge-duplicates,return=minimal",
+        )
+        update_video_status(video_uuid, "transcribing")
+
         print(f"Sending public YouTube URL to Gemini model {GEMINI_MODEL}: {video_id}")
         response = call_gemini(video["video_url"])
         output_text = extract_output_text(response)
@@ -234,8 +254,16 @@ def main():
                 prefer="return=minimal",
             )
         except Exception as db_error:
-            print(f"Additionally failed to save error status: {db_error}", file=sys.stderr)
+            print(f"Additionally failed to save transcript error status: {db_error}", file=sys.stderr)
+        try:
+            update_video_status(video_uuid, "failed", message)
+        except Exception as db_error:
+            print(f"Additionally failed to save video error status: {db_error}", file=sys.stderr)
         raise
+
+    # Do this after the transcript is safely marked completed. If this status
+    # update fails, a later rerun will repair it without retranscribing.
+    update_video_status(video_uuid, "transcribed")
 
 
 if __name__ == "__main__":
