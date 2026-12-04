@@ -1,7 +1,7 @@
 // Supabase project public configuration. Publishable keys are designed for browser use;
 // access is restricted by database grants and Row Level Security policies.
 const SUPABASE_URL = "https://xakztrgycmlisstxvgmf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_II3IhxJHAt8fBliljLT3dQ_KjUO_IW1";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_II3IhxJHAt8fBliljLTkzQ_KjUO_IW1";
 
 const $ = id => document.getElementById(id);
 let investors = [];
