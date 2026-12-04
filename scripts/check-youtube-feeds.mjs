@@ -41,7 +41,7 @@ function tag(entry, name) {
 }
 
 function parseFeed(xml, investor) {
-  const entries = xml.match(/<entry(?:\\s[^>]*)?>[\\s\\S]*?<\\/entry>/g) || [];
+  const entries = xml.match(/<entry(?:\s[^>]*)?>[\s\S]*?<\/entry>/g) || [];
   return entries.map((entry) => {
     const videoId = tag(entry, "yt:videoId");
     const title = tag(entry, "title");
